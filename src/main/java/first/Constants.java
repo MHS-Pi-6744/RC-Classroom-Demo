@@ -14,7 +14,7 @@ public final class Constants {
   public final static double CARRIAGE_MASS = 1.0;
   public final static double ELEVATOR_DRUM_RADIUS = 1.0;
   public final static double MIN_ELEVATOR_HEIGHT = 0.0;
-  public final static double MAX_ELEVATOR_HEIGHT = 100.0;
+  public final static double MAX_ELEVATOR_HEIGHT = 100000.0;
   public final static Per<AngleUnit, DistanceUnit> ELEVATOR_CONVERSION =
       Degrees.of(12).per(Inch);
 

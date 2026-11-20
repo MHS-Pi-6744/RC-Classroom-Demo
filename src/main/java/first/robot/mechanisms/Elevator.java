@@ -11,7 +11,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.PositionDutyCycle;
+import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
@@ -38,7 +38,7 @@ public class Elevator implements Mechanism {
   private final TalonFX m_talon;
   private final TalonFXSimState s_talon;
   private final DCMotor elevatorGearbox = DCMotor.getKrakenX60(1);
-  private PositionDutyCycle c_position;
+  private PositionVoltage c_position;
   private final TelemetryTable t_table;
   // Simulation classes help us simulate what's going on, including gravity.
   private final ElevatorSim elevatorSim = new ElevatorSim(
@@ -70,19 +70,15 @@ public class Elevator implements Mechanism {
     m_talon = new TalonFX(can_id, can_bus);
 
     var configs = new TalonFXConfiguration();
-    // in init function, set slot 0 gains
-    // An error of 1 rotation results in 2.4 V output
-    configs.Slot0.kP = 2.4;
-    // no output for integrated error
+    configs.Slot0.kP = 5.0;
     configs.Slot0.kI = 0.0;
-    // A velocity of 1 rps results in 0.1 V output
-    configs.Slot0.kD = 0.1;
+    configs.Slot0.kD = 1.0;
 
-    m_talon.getConfigurator().apply(configs);
+    log("config", m_talon.getConfigurator().apply(configs));
     s_talon = m_talon.getSimState();
     s_talon.Orientation = ChassisReference.CounterClockwise_Positive;
     s_talon.setMotorType(TalonFXSimState.MotorType.KrakenX60);
-    c_position = new PositionDutyCycle(Degrees.of(0));
+    c_position = new PositionVoltage(Degrees.of(0));
   }
 
   public Elevator(int can_id, CANBus can_bus, String name) {
@@ -90,19 +86,15 @@ public class Elevator implements Mechanism {
     m_talon = new TalonFX(can_id, can_bus);
 
     var configs = new TalonFXConfiguration();
-    // in init function, set slot 0 gains
-    // An error of 1 rotation results in 2.4 V output
-    configs.Slot0.kP = 2.4;
-    // no output for integrated error
-    configs.Slot0.kI = 0;
-    // A velocity of 1 rps results in 0.1 V output
-    configs.Slot0.kD = 0.1;
+    configs.Slot0.kP = 5.0;
+    configs.Slot0.kI = 0.0;
+    configs.Slot0.kD = 1.0;
 
-    m_talon.getConfigurator().apply(configs);
+    log("config", m_talon.getConfigurator().apply(configs));
     s_talon = m_talon.getSimState();
     s_talon.Orientation = ChassisReference.CounterClockwise_Positive;
     s_talon.setMotorType(TalonFXSimState.MotorType.KrakenX60);
-    c_position = new PositionDutyCycle(Degrees.of(0));
+    c_position = new PositionVoltage(Degrees.of(0));
   }
 
   public void simulationPeriodic() {
@@ -133,7 +125,7 @@ public class Elevator implements Mechanism {
   public Command move_to(Angle ang) {
     return run(coroutine -> {
       c_position.Position = ang.in(Rotations);
-      log("move_to", m_talon.setControl(c_position));
+      log("move_to " + Constants.FORMAT_ANGLE(ang), m_talon.setControl(c_position));
     })
       .named(String.format("Move To %s", Constants.FORMAT_ANGLE(ang)));
   }
