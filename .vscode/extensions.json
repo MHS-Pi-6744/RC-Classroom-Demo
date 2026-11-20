@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "vscodevim.vim",
+    "richardwillis.vscode-spotless-gradle",
+    "vscjava.vscode-java-pack"
+  ]
+}
