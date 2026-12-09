@@ -49,6 +49,9 @@ deploy {
     }
 }
 
+// Apply Spotless on builds
+compileJava.dependsOn 'spotlessApply'
+
 def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
 
 // Set to true to use debug for simulation including JNI
