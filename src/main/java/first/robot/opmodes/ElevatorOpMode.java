@@ -12,7 +12,8 @@ public class ElevatorOpMode extends PeriodicOpMode {
   public ElevatorOpMode(Robot robot) {
     this.robot = robot;
     this.robot.elevator.setDefaultCommand(this.robot.elevator.idle());
-    this.robot.c_pilot.a().onTrue(this.robot.elevator.move_to(Degree.of(1800)));
+    this.robot.c_pilot.a().onTrue(this.robot.elevator.move_to(Degree.of(1800))
+    );
     this.robot.c_pilot.b().onTrue(this.robot.elevator.move_to(Degree.of(0)));
   }
 

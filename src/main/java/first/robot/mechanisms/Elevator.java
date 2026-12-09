@@ -125,7 +125,10 @@ public class Elevator implements Mechanism {
   public Command move_to(Angle ang) {
     return run(coroutine -> {
       c_position.Position = ang.in(Rotations);
-      log("move_to " + Constants.FORMAT_ANGLE(ang), m_talon.setControl(c_position));
+      log(
+          "move_to " + Constants.FORMAT_ANGLE(ang),
+          m_talon.setControl(c_position)
+      );
     })
       .named(String.format("Move To %s", Constants.FORMAT_ANGLE(ang)));
   }
@@ -172,11 +175,8 @@ public class Elevator implements Mechanism {
   private <T> T log(String where, StatusSignal<T> ss) {
     TelemetryTable t = t_table.getTable("logs");
     switch (ss.getValue()) {
-      case Double d:
-        t.log(where, String.format("%,.02f", d));
-        break;
-      default:
-        t.log(where, ss.getValue());
+      case Double d -> t.log(where, String.format("%,.02f", d));
+      default -> t.log(where, ss.getValue());
     }
     t.log(where + " Status", ss.getStatus());
     return ss.getValue();
