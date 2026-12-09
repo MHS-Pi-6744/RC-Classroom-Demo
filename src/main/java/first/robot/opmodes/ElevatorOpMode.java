@@ -2,9 +2,13 @@ package first.robot.opmodes;
 
 import static org.wpilib.units.Units.Degree;
 import first.robot.Robot;
+import org.jspecify.annotations.NullMarked;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 
+/// ElevatorOpMode
+/// @author Madeline A.
+@NullMarked
 @Utility
 public class ElevatorOpMode extends PeriodicOpMode {
   private final Robot robot;

@@ -50,8 +50,15 @@ deploy {
     }
 }
 
-// Apply Spotless on builds
-compileJava.dependsOn 'spotlessApply'
+compileJava.options.errorprone {
+    enabled = true
+    disableWarningsInGeneratedCode = true
+    excludedPaths = ".*/build/generated/.*"
+    disable(
+            "DefaultLocale",
+            "IdentifierName"
+    )
+}
 
 def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
 
@@ -86,6 +93,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     errorprone("com.google.errorprone:error_prone_core:2.53.0")
+    implementation "org.jspecify:jspecify:1.0.1"
 }
 
 test {
@@ -112,6 +120,21 @@ jar {
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
+    options.warnings = true
+
+    // Apply Spotless on builds unless `-Pnoclean` is passed
+    if (!project.hasProperty("noclean")){
+        dependsOn 'spotlessApply'
+    }
+
+    // Enforce everything as an error if `-Pstrict` is passed
+    if (project.hasProperty("strict")){
+        options.compilerArgs.add '-Werror'
+        options.errorprone {
+            // allSuggestionsAsWarnings = true
+            allDisabledChecksAsWarnings = true
+        }
+    }
 }
 
 // We like our commits descriptive
@@ -151,7 +174,7 @@ spotless {
             exclude '**/build/**', '**/build-*/**'
         }
         greclipse()
-        indentWithSpaces(4)
+        leadingTabsToSpaces(4)
         trimTrailingWhitespace()
         endWithNewline()
     }

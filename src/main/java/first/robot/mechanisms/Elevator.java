@@ -16,6 +16,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import first.Constants;
+import org.jspecify.annotations.NullMarked;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
@@ -33,14 +34,19 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
 
+/// Elevator
+///
+/// @author Madeline A.
+@NullMarked
 @Logged
 public class Elevator implements Mechanism {
   private final TalonFX m_talon;
   private final TalonFXSimState s_talon;
   private final DCMotor elevatorGearbox = DCMotor.getKrakenX60(1);
-  private PositionVoltage c_position;
+  private final PositionVoltage c_position;
   private final TelemetryTable t_table;
   // Simulation classes help us simulate what's going on, including gravity.
+  private final static boolean simulateGravity = true;
   private final ElevatorSim elevatorSim = new ElevatorSim(
       elevatorGearbox,
       Constants.ELEVATOR_GEARING,
@@ -48,7 +54,7 @@ public class Elevator implements Mechanism {
       Constants.ELEVATOR_DRUM_RADIUS,
       Constants.MIN_ELEVATOR_HEIGHT,
       Constants.MAX_ELEVATOR_HEIGHT,
-      true,
+      simulateGravity,
       0,
       0.01,
       0.0
@@ -57,6 +63,7 @@ public class Elevator implements Mechanism {
   private final Mechanism2d mech2d = new Mechanism2d(20, 50);
   private final MechanismRoot2d mech2dRoot =
       mech2d.getRoot("Elevator Root", 10, 0);
+  @SuppressWarnings("UnusedVariable")
   private final MechanismLigament2d elevatorMech2d = mech2dRoot.append(
       new MechanismLigament2d("Elevator", elevatorSim.getPosition(), 90)
   );
@@ -105,6 +112,7 @@ public class Elevator implements Mechanism {
         (Angle) Constants.ELEVATOR_CONVERSION.timesDivisor(Meters.of(elevatorSim.getPosition()
         ))
     );
+
     s_talon.setRotorVelocity(
         (AngularVelocity) Constants.ELEVATOR_CONVERSION
           .timesDivisor(MetersPerSecond
@@ -126,19 +134,11 @@ public class Elevator implements Mechanism {
     return run(coroutine -> {
       c_position.Position = ang.in(Rotations);
       log(
-          "move_to " + Constants.FORMAT_ANGLE(ang),
+          "move_to " + Constants.formatAngle(ang),
           m_talon.setControl(c_position)
       );
     })
-      .named(String.format("Move To %s", Constants.FORMAT_ANGLE(ang)));
-  }
-
-  public Command move_by(Angle ang) {
-    return run(coroutine -> {
-      c_position.Position += ang.in(Rotations);
-      log("move_by", m_talon.setControl(c_position));
-    })
-      .named(String.format("Move By %s", Constants.FORMAT_ANGLE(ang)));
+      .named(String.format("Move To %s", Constants.formatAngle(ang)));
   }
 
   public Command move_to(Distance dist) {
@@ -150,7 +150,15 @@ public class Elevator implements Mechanism {
           ))
       );
     })
-      .named(String.format("Move To %s", Constants.FORMAT_DIST(dist)));
+      .named(String.format("Move To %s", Constants.formatDist(dist)));
+  }
+
+  public Command move_by(Angle ang) {
+    return run(coroutine -> {
+      c_position.Position += ang.in(Rotations);
+      log("move_by", m_talon.setControl(c_position));
+    })
+      .named(String.format("Move By %s", Constants.formatAngle(ang)));
   }
 
   public Command move_by(Distance dist) {
@@ -159,11 +167,11 @@ public class Elevator implements Mechanism {
         .timesDivisor(dist)
         .in(Rotations);
       log(
-          "move_by " + Constants.FORMAT_DIST(dist),
+          "move_by " + Constants.formatDist(dist),
           m_talon.setControl(c_position)
       );
     })
-      .named(String.format("Move By %s", Constants.FORMAT_DIST(dist)));
+      .named(String.format("Move By %s", Constants.formatDist(dist)));
   }
 
   private void log(String where, StatusCode sc) {
@@ -172,6 +180,7 @@ public class Elevator implements Mechanism {
     t.log(where, s);
   }
 
+  @SuppressWarnings("UnusedMethod")
   private <T> T log(String where, StatusSignal<T> ss) {
     TelemetryTable t = t_table.getTable("logs");
     switch (ss.getValue()) {
