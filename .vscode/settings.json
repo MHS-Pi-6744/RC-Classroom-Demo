@@ -61,5 +61,6 @@
   "java.dependency.enableDependencyCheckup": false,
   "files.autoSave": "afterDelay",
   "vim.useSystemClipboard": true,
-  "vim.smartRelativeLine": true
+  "vim.smartRelativeLine": true,
+  "java.compile.nullAnalysis.mode": "disabled"
 }
