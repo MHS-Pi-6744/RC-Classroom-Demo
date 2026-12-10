@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: read
     steps:
+    - uses: actions/checkout@v4
     - uses: ./.github/actions/setup_gradle
     - name: Check Formatting
       run: ./gradlew spotlessCheck
@@ -27,6 +28,7 @@ jobs:
     permissions:
       contents: read
     steps:
+    - uses: actions/checkout@v4
     - uses: ./.github/actions/setup_gradle
     - name: Regular Build
       run: ./gradlew build
@@ -36,6 +38,7 @@ jobs:
       contents: read
     needs: build
     steps:
+    - uses: actions/checkout@v4
     - uses: ./.github/actions/setup_gradle
     - name: Run Tests
       run: ./gradlew test
@@ -45,6 +48,7 @@ jobs:
       contents: read
     needs: build
     steps:
+    - uses: actions/checkout@v4
     - uses: ./.github/actions/setup_gradle
     - name: Strict Build
       run: ./gradlew build -Pstrict
