@@ -67,27 +67,11 @@ public class Elevator implements Mechanism {
       new MechanismLigament2d("Elevator", elevatorSim.getPosition(), 90)
   );
 
-  public Elevator(int can_id, CANBus can_bus) {
-    t_table = Telemetry.getTable(String.format(
-        "Elevator [%s:%d]",
-        can_bus.getName(),
-        can_id
-    ));
-    m_talon = new TalonFX(can_id, can_bus);
-
-    var configs = new TalonFXConfiguration();
-    configs.Slot0.kP = 5.0;
-    configs.Slot0.kI = 0.0;
-    configs.Slot0.kD = 1.0;
-
-    log("config", m_talon.getConfigurator().apply(configs));
-    s_talon = m_talon.getSimState();
-    s_talon.Orientation = ChassisReference.CounterClockwise_Positive;
-    s_talon.setMotorType(TalonFXSimState.MotorType.KrakenX60);
-    c_position = new PositionVoltage(Degrees.of(0));
+  public Elevator(CANBus can_bus, int can_id) {
+    this(can_bus, can_id, String.format("%s:%d", can_bus.getName(), can_id));
   }
 
-  public Elevator(int can_id, CANBus can_bus, String name) {
+  public Elevator(CANBus can_bus, int can_id, String name) {
     t_table = Telemetry.getTable(String.format("Elevator [%s]", name));
     m_talon = new TalonFX(can_id, can_bus);
 

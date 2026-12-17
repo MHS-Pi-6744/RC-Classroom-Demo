@@ -17,8 +17,8 @@ import org.wpilib.hardware.bus.CANPort;
 @NullMarked
 @Logged
 public class Robot extends OpModeRobot {
-  public final Elevator elevator = new Elevator(1, new CANBus(CANPort.CAN_D0));
-  public final CommandXboxController c_pilot = new CommandXboxController(0);
+  public Elevator elevator = new Elevator(new CANBus(CANPort.CAN_D0), 1);
+  public CommandXboxController c_pilot = new CommandXboxController(0);
 
   public Robot() {
   }

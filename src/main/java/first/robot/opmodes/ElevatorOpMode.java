@@ -11,7 +11,7 @@ import org.wpilib.opmode.Utility;
 @NullMarked
 @Utility
 public class ElevatorOpMode extends PeriodicOpMode {
-  private final Robot robot;
+  private Robot robot;
 
   public ElevatorOpMode(Robot robot) {
     this.robot = robot;
