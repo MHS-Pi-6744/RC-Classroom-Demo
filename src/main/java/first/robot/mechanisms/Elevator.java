@@ -40,14 +40,14 @@ import org.wpilib.units.measure.Distance;
 @NullMarked
 @Logged
 public class Elevator implements Mechanism {
-  private final TalonFX m_talon;
-  private final TalonFXSimState s_talon;
-  private final DCMotor elevatorGearbox = DCMotor.getKrakenX60(1);
-  private final PositionVoltage c_position;
-  private final TelemetryTable t_table;
+  private TalonFX m_talon;
+  private TalonFXSimState s_talon;
+  private DCMotor elevatorGearbox = DCMotor.getKrakenX60(1);
+  private PositionVoltage c_position;
+  private TelemetryTable t_table;
   // Simulation classes help us simulate what's going on, including gravity.
-  private final static boolean simulateGravity = true;
-  private final ElevatorSim elevatorSim = new ElevatorSim(
+  private static boolean simulateGravity = true;
+  private ElevatorSim elevatorSim = new ElevatorSim(
       elevatorGearbox,
       Constants.ELEVATOR_GEARING,
       Constants.CARRIAGE_MASS,
@@ -60,11 +60,10 @@ public class Elevator implements Mechanism {
       0.0
   );
   // Create a Mechanism2d visualization of the elevator
-  private final Mechanism2d mech2d = new Mechanism2d(20, 50);
-  private final MechanismRoot2d mech2dRoot =
-      mech2d.getRoot("Elevator Root", 10, 0);
-  @SuppressWarnings("UnusedVariable")
-  private final MechanismLigament2d elevatorMech2d = mech2dRoot.append(
+  private Mechanism2d mech2d = new Mechanism2d(20, 50);
+  private MechanismRoot2d mech2dRoot = mech2d.getRoot("Elevator Root", 10, 0);
+  @SuppressWarnings({"UnusedVariable", "unused"})
+  private MechanismLigament2d elevatorMech2d = mech2dRoot.append(
       new MechanismLigament2d("Elevator", elevatorSim.getPosition(), 90)
   );
 
@@ -180,7 +179,7 @@ public class Elevator implements Mechanism {
     t.log(where, s);
   }
 
-  @SuppressWarnings("UnusedMethod")
+  @SuppressWarnings({"UnusedMethod", "unused"})
   private <T> T log(String where, StatusSignal<T> ss) {
     TelemetryTable t = t_table.getTable("logs");
     switch (ss.getValue()) {

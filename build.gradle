@@ -5,6 +5,7 @@ plugins {
     id "it.nicolasfarabegoli.conventional-commits" version "3.1.3"
     id "com.diffplug.spotless" version "8.10.4"
     id "net.ltgt.errorprone" version "5.2.0"
+    id "io.freefair.lombok" version "9.8.3"
 }
 
 java {
@@ -55,8 +56,13 @@ compileJava.options.errorprone {
     disableWarningsInGeneratedCode = true
     excludedPaths = ".*/build/generated/.*"
     disable(
+            // Not a massive deal + we know what java version we're using
             "DefaultLocale",
-            "IdentifierName"
+            // We use different naming standards
+            "IdentifierName",
+            // We default to final with lombok
+            "FieldCanBeFinal",
+            "NonFinalStaticField"
     )
 }
 
@@ -167,16 +173,6 @@ spotless {
                 .closingParenOnNewLine(true)
                 .trailingCommas(true)
                 .javaLanguageLevel(25)
-    }
-    groovyGradle {
-        target fileTree('.') {
-            include '**/*.gradle'
-            exclude '**/build/**', '**/build-*/**'
-        }
-        greclipse()
-        leadingTabsToSpaces(4)
-        trimTrailingWhitespace()
-        endWithNewline()
     }
     format 'xml', {
         target fileTree('.') {

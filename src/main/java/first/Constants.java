@@ -12,32 +12,30 @@ import org.wpilib.units.measure.Per;
 
 /// Constants: Global Constants for robot code
 @NullMarked
-public final class Constants {
-  private Constants() {
-    // appeasing strict mode
-  }
-
-  public final static double ELEVATOR_GEARING = 1.0;
-  public final static double CARRIAGE_MASS = 1.0;
-  public final static double ELEVATOR_DRUM_RADIUS = 1.0;
-  public final static double MIN_ELEVATOR_HEIGHT = 0.0;
-  public final static double MAX_ELEVATOR_HEIGHT = 100000.0;
-  public final static Per<AngleUnit, DistanceUnit> ELEVATOR_CONVERSION =
+// Everything is implicitly final because we're in a record
+@SuppressWarnings({"ConstantField"})
+public final record Constants() {
+  public static double ELEVATOR_GEARING = 1.0;
+  public static double CARRIAGE_MASS = 1.0;
+  public static double ELEVATOR_DRUM_RADIUS = 1.0;
+  public static double MIN_ELEVATOR_HEIGHT = 0.0;
+  public static double MAX_ELEVATOR_HEIGHT = 100000.0;
+  public static Per<AngleUnit, DistanceUnit> ELEVATOR_CONVERSION =
       Degrees.of(12).per(Inch);
 
-  public final static String formatAngle(Angle ang, AngleUnit unit) {
+  public static String formatAngle(Angle ang, AngleUnit unit) {
     return String.format("[ %,.2f %s ]", ang.in(unit), unit.symbol());
   }
 
-  public final static String formatAngle(Angle ang) {
+  public static String formatAngle(Angle ang) {
     return formatAngle(ang, Degrees);
   }
 
-  public final static String formatDist(Distance dist, DistanceUnit unit) {
+  public static String formatDist(Distance dist, DistanceUnit unit) {
     return String.format("[ %,.2f %s ]", dist.in(unit), unit.symbol());
   }
 
-  public final static String formatDist(Distance dist) {
+  public static String formatDist(Distance dist) {
     return formatDist(dist, Inches);
   }
 }
